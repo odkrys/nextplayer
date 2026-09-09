@@ -47,6 +47,7 @@ import coil3.ImageLoader
 import coil3.request.ImageRequest
 import coil3.size.Precision
 import coil3.size.Scale
+import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import dagger.hilt.android.AndroidEntryPoint
 import dev.anilbeesetti.nextplayer.core.common.extensions.deleteFiles
@@ -670,19 +671,18 @@ class PlayerService : MediaSessionService() {
     }
 
     private val mediaSessionCallback = object : MediaSession.Callback {
-        override fun onConnect(
+        override fun onConnectAsync(
             session: MediaSession,
             controller: MediaSession.ControllerInfo,
-        ): MediaSession.ConnectionResult {
-            val connectionResult = super.onConnect(session, controller)
-            return MediaSession.ConnectionResult.accept(
-                connectionResult.availableSessionCommands
+        ): ListenableFuture<MediaSession.ConnectionResult> = Futures.immediateFuture(
+            MediaSession.ConnectionResult.accept(
+                MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS
                     .buildUpon()
                     .addSessionCommands(customCommands)
                     .build(),
-                connectionResult.availablePlayerCommands,
-            )
-        }
+                MediaSession.ConnectionResult.DEFAULT_PLAYER_COMMANDS,
+            ),
+        )
 
         override fun onSetMediaItems(
             mediaSession: MediaSession,

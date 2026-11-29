@@ -37,6 +37,7 @@ data class PlayerPreferences(
     val seekIncrement: Int = DEFAULT_SEEK_INCREMENT,
     val seekSensitivity: Float = DEFAULT_SEEK_SENSITIVITY,
     val volumeGestureSensitivity: Float = DEFAULT_VOLUME_GESTURE_SENSITIVITY,
+    val volumeSteps: Int = DEFAULT_VOLUME_STEPS,
     val brightnessGestureSensitivity: Float = DEFAULT_BRIGHTNESS_GESTURE_SENSITIVITY,
 
     // Player Interface
@@ -79,7 +80,8 @@ data class PlayerPreferences(
     companion object {
         const val DEFAULT_SEEK_INCREMENT = 5
         const val DEFAULT_SEEK_SENSITIVITY = 0.50f
-        const val DEFAULT_VOLUME_GESTURE_SENSITIVITY = 0.70f
+        const val DEFAULT_VOLUME_GESTURE_SENSITIVITY = 0.50f
+        const val DEFAULT_VOLUME_STEPS = 15
         const val DEFAULT_BRIGHTNESS_GESTURE_SENSITIVITY = 0.50f
         const val DEFAULT_SUBTITLE_TEXT_SIZE = 20
         const val DEFAULT_CONTROLLER_AUTO_HIDE_TIMEOUT = 3

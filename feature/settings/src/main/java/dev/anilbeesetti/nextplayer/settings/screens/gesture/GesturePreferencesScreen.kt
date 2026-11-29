@@ -1,5 +1,6 @@
 package dev.anilbeesetti.nextplayer.settings.screens.gesture
 
+import android.media.AudioManager
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +25,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -35,6 +37,7 @@ import dev.anilbeesetti.nextplayer.core.model.DoubleTapGesture
 import dev.anilbeesetti.nextplayer.core.model.LongPressGesture
 import dev.anilbeesetti.nextplayer.core.model.PlayerPreferences
 import dev.anilbeesetti.nextplayer.core.ui.R
+import dev.anilbeesetti.nextplayer.core.ui.components.ClickablePreferenceItem
 import dev.anilbeesetti.nextplayer.core.ui.components.ListSectionTitle
 import dev.anilbeesetti.nextplayer.core.ui.components.NextDialogWithDoneAndCancelButtons
 import dev.anilbeesetti.nextplayer.core.ui.components.NextTopAppBar
@@ -69,6 +72,16 @@ private fun GesturePreferencesContent(
     onEvent: (GesturePreferencesUiEvent) -> Unit,
     onNavigateUp: () -> Unit = {},
 ) {
+    val context = LocalContext.current
+    val systemMaxVolume = remember {
+        context.getSystemService(AudioManager::class.java)
+            .getStreamMaxVolume(AudioManager.STREAM_MUSIC)
+    }
+
+    val volumeStepOptions = remember(systemMaxVolume) {
+        listOf(15, 25, 30, 50, 75, 150).filter { it <= systemMaxVolume }
+    }
+
     Scaffold(
         topBar = {
             NextTopAppBar(
@@ -178,6 +191,13 @@ private fun GesturePreferencesContent(
                         }
                     },
                 )
+                ClickablePreferenceItem(
+                    title = stringResource(R.string.volume_steps),
+                    description = stringResource(R.string.volume_steps_description),
+                    icon = NextIcons.SwipeVertical,
+                    enabled = uiState.preferences.enableVolumeSwipeGesture,
+                    onClick = { onEvent(GesturePreferencesUiEvent.ShowDialog(GesturePreferenceDialog.VolumeStepsDialog)) },
+                )
                 PreferenceSwitch(
                     title = stringResource(id = R.string.zoom_gesture),
                     description = stringResource(id = R.string.zoom_gesture_description),
@@ -241,6 +261,23 @@ private fun GesturePreferencesContent(
 
         uiState.showDialog?.let { showDialog ->
             when (showDialog) {
+                GesturePreferenceDialog.VolumeStepsDialog -> {
+                    OptionsDialog(
+                        text = stringResource(id = R.string.volume_steps),
+                        onDismissClick = { onEvent(GesturePreferencesUiEvent.ShowDialog(null)) },
+                    ) {
+                        items(volumeStepOptions) { steps ->
+                            RadioTextButton(
+                                text = steps.toString(),
+                                selected = (steps == uiState.preferences.volumeSteps.coerceAtMost(systemMaxVolume)),
+                                onClick = {
+                                    onEvent(GesturePreferencesUiEvent.UpdateVolumeSteps(steps))
+                                    onEvent(GesturePreferencesUiEvent.ShowDialog(null))
+                                },
+                            )
+                        }
+                    }
+                }
                 GesturePreferenceDialog.DoubleTapDialog -> {
                     OptionsDialog(
                         text = stringResource(id = R.string.double_tap),

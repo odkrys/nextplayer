@@ -325,4 +325,6 @@
     <string name="misc">Misc</string>
     <string name="dolby_vision_fallback">Dolby Vision profile 7 fallback</string>
     <string name="dolby_vision_fallback_desc">Play Dolby Vision profile 7 content in HDR</string>
+    <string name="volume_steps">Volume steps</string>
+    <string name="volume_steps_description">Adjust the number of volume steps</string>
 </resources>

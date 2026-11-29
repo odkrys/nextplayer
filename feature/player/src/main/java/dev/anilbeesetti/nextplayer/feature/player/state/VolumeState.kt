@@ -31,12 +31,14 @@ import dev.anilbeesetti.nextplayer.feature.player.service.getLoudnessGain
 import dev.anilbeesetti.nextplayer.feature.player.service.setLoudnessGain
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 @OptIn(UnstableApi::class)
 @Composable
 fun rememberVolumeState(
     player: Player?,
     showVolumePanelIfHeadsetIsOn: Boolean,
+    volumeSteps: Int,
 ): VolumeState {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -46,6 +48,7 @@ fun rememberVolumeState(
             context = context,
             showVolumePanelIfHeadsetIsOn = showVolumePanelIfHeadsetIsOn,
             scope = scope,
+            volumeSteps = volumeSteps,
         )
     }
     LaunchedEffect(player) { volumeState.initialize() }
@@ -59,6 +62,7 @@ class VolumeState(
     private val context: Context,
     private val showVolumePanelIfHeadsetIsOn: Boolean,
     private val scope: CoroutineScope,
+    private val volumeSteps: Int,
 ) {
     private val audioManager = getSystemService(context, AudioManager::class.java)!!
 
@@ -77,6 +81,20 @@ class VolumeState(
 
     var volumePercentage: Int by mutableIntStateOf(calculateVolumePercentage())
         private set
+
+    val unitVolume: Float
+        get() = systemMaxVolume.toFloat() / effectiveSteps
+
+    val effectiveSteps: Int
+        get() = volumeSteps.coerceAtMost(systemMaxVolume).coerceAtLeast(1)
+
+    val stepCount get() = effectiveSteps
+
+    fun updateVolumeByUnits(startVolume: Int, unitDelta: Float) {
+        val startUnit = startVolume / unitVolume
+        val targetUnit = (startUnit + unitDelta).roundToInt()
+        setVolume((targetUnit * unitVolume).roundToInt())
+    }
 
     fun updateVolume(volume: Int) {
         setVolume(volume)

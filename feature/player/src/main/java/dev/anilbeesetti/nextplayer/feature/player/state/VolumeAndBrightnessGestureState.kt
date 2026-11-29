@@ -65,6 +65,7 @@ class VolumeAndBrightnessGestureState(
     private var startVolume = 0
     private var startBrightnessPercentage = 0
     private var job: Job? = null
+    private var viewHeight = 0
 
     fun onDragStart(offset: Offset, size: IntSize) {
         val viewCenterX = size.width / 2
@@ -78,6 +79,7 @@ class VolumeAndBrightnessGestureState(
         startVolumePercentage = volumeState.volumePercentage
         startVolume = volumeState.currentVolume
         startBrightnessPercentage = brightnessState.brightnessPercentage
+        viewHeight = size.height
     }
 
     fun onDrag(change: PointerInputChange, dragAmount: Float) {
@@ -94,12 +96,13 @@ class VolumeAndBrightnessGestureState(
                     minimumValue = 0 - startVolumePercentage,
                     maximumValue = maxVolumePercentage - startVolumePercentage,
                 )
- */
-                val volumeChange = (startingY - change.position.y) * (volumeGestureSensitivity / 100f)
-                val newVolume = (startVolume + volumeChange).toInt()
                 brightnessChangePercentage = 0
-                //volumeState.updateVolumePercentage(newVolume)
-                volumeState.updateVolume(newVolume)
+                volumeState.updateVolumePercentage(percentage = newVolume)
+ */
+                val dragPx = startingY - change.position.y
+                val unitDelta = dragPx * (volumeGestureSensitivity / 10f) * volumeState.stepCount / 100f
+                brightnessChangePercentage = 0
+                volumeState.updateVolumeByUnits(startVolume, unitDelta)
             }
 
             VerticalGesture.BRIGHTNESS -> {

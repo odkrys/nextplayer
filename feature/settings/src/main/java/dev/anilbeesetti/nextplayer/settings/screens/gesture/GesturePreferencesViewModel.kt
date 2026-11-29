@@ -52,6 +52,7 @@ class GesturePreferencesViewModel @Inject constructor(
             is GesturePreferencesUiEvent.UpdateSeekIncrement -> updateSeekIncrement(event.value)
             is GesturePreferencesUiEvent.UpdateSeekSensitivity -> updateSeekSensitivity(event.value)
             is GesturePreferencesUiEvent.UpdateVolumeGestureSensitivity -> updateVolumeGestureSensitivity(event.value)
+            is GesturePreferencesUiEvent.UpdateVolumeSteps -> updateVolumeSteps(event.steps)
             is GesturePreferencesUiEvent.UpdateBrightnessGestureSensitivity -> updateBrightnessGestureSensitivity(event.value)
         }
     }
@@ -185,6 +186,12 @@ class GesturePreferencesViewModel @Inject constructor(
         }
     }
 
+    private fun updateVolumeSteps(value: Int) {
+        viewModelScope.launch {
+            preferencesRepository.updatePlayerPreferences { it.copy(volumeSteps = value) }
+        }
+    }
+
     private fun updateBrightnessGestureSensitivity(value: Float) {
         viewModelScope.launch {
             preferencesRepository.updatePlayerPreferences {
@@ -201,6 +208,7 @@ data class GesturePreferencesUiState(
 )
 
 sealed interface GesturePreferenceDialog {
+    data object VolumeStepsDialog : GesturePreferenceDialog
     data object DoubleTapDialog : GesturePreferenceDialog
     //data object LongPressControlsSpeedDialog : GesturePreferenceDialog
     data object LongPressGestureDialog : GesturePreferenceDialog
@@ -222,5 +230,6 @@ sealed interface GesturePreferencesUiEvent {
     data class UpdateSeekIncrement(val value: Int) : GesturePreferencesUiEvent
     data class UpdateSeekSensitivity(val value: Float) : GesturePreferencesUiEvent
     data class UpdateVolumeGestureSensitivity(val value: Float) : GesturePreferencesUiEvent
+    data class UpdateVolumeSteps(val steps: Int) : GesturePreferencesUiEvent
     data class UpdateBrightnessGestureSensitivity(val value: Float) : GesturePreferencesUiEvent
 }

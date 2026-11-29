@@ -130,6 +130,7 @@ fun MediaPlayerScreen(
     val volumeState = rememberVolumeState(
         player = player,
         showVolumePanelIfHeadsetIsOn = playerPreferences.showSystemVolumePanel,
+        volumeSteps = playerPreferences.volumeSteps,
     )
     player ?: return
     val metadataState = rememberMetadataState(player)

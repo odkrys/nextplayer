@@ -1,5 +1,10 @@
 package dev.anilbeesetti.nextplayer.settings.screens.player
 
+import android.content.pm.PackageManager
+import android.os.Build
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.content.ContextCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import dev.anilbeesetti.nextplayer.core.common.extensions.isPipFeatureSupported
@@ -41,17 +47,50 @@ import dev.anilbeesetti.nextplayer.core.ui.theme.NextPlayerTheme
 import dev.anilbeesetti.nextplayer.settings.composables.OptionsDialog
 import dev.anilbeesetti.nextplayer.settings.extensions.name
 
+private const val ACCESS_LOCAL_NETWORK_PERMISSION = "android.permission.ACCESS_LOCAL_NETWORK"
+private const val LOCAL_NETWORK_PERMISSION_API = 37
+
 @Composable
 fun PlayerPreferencesScreen(
     onNavigateUp: () -> Unit,
     viewModel: PlayerPreferencesViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission(),
+    ) { granted ->
+        if (granted) {
+            viewModel.onEvent(PlayerPreferencesUiEvent.ToggleDlnaCast)
+        } else {
+            Toast.makeText(
+                context,
+                R.string.nearby_devices_permission_denied,
+                Toast.LENGTH_SHORT,
+            ).show()
+        }
+    }
 
     PlayerPreferencesContent(
         uiState = uiState,
         onEvent = viewModel::onEvent,
         onNavigateUp = onNavigateUp,
+        onDlnaCastClick = {
+            val turningOn = !uiState.preferences.dlnaCast
+            val needsPermission = turningOn &&
+                    Build.VERSION.SDK_INT >= LOCAL_NETWORK_PERMISSION_API &&
+                    ContextCompat.checkSelfPermission(
+                        context,
+                        ACCESS_LOCAL_NETWORK_PERMISSION,
+                    ) != PackageManager.PERMISSION_GRANTED
+
+            if (needsPermission) {
+                permissionLauncher.launch(ACCESS_LOCAL_NETWORK_PERMISSION)
+            } else {
+                viewModel.onEvent(PlayerPreferencesUiEvent.ToggleDlnaCast)
+            }
+        },
     )
 }
 
@@ -61,6 +100,7 @@ private fun PlayerPreferencesContent(
     uiState: PlayerPreferencesUiState,
     onEvent: (PlayerPreferencesUiEvent) -> Unit,
     onNavigateUp: () -> Unit = {},
+    onDlnaCastClick: () -> Unit = { onEvent(PlayerPreferencesUiEvent.ToggleDlnaCast) },
 ) {
     Scaffold(
         topBar = {
@@ -166,7 +206,7 @@ private fun PlayerPreferencesContent(
                     ),
                     icon = NextIcons.Cast,
                     isChecked = uiState.preferences.dlnaCast,
-                    onClick = { onEvent(PlayerPreferencesUiEvent.ToggleDlnaCast) },
+                    onClick = onDlnaCastClick,
                 )
                 if (LocalContext.current.isPipFeatureSupported) {
                     PreferenceSwitch(
